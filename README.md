@@ -1,429 +1,125 @@
-# 🎙️ VoiceForge AI - 声铸 | 端模型AI语音铸造工坊
+# VoiceForge AI · 声铸
 
-<div align="center">
+**在浏览器里写稿、比较音色、生成可下载的英语语音。**
 
-![React](https://img.shields.io/badge/React-19.1.0-61DAFB?logo=react)
-![Vite](https://img.shields.io/badge/Vite-6.3.5-646CFF?logo=vite)
-![TailwindCSS](https://img.shields.io/badge/TailwindCSS-4.1.11-38B2AC?logo=tailwind-css)
-![Transformers.js](https://img.shields.io/badge/Transformers.js-2.17.2-yellow)
-![License](https://img.shields.io/badge/License-MIT-blue)
-![Version](https://img.shields.io/badge/Version-2.0.0-green)
+VoiceForge AI 是一间运行在本机的语音工作台。它用
+[Transformers.js](https://huggingface.co/docs/transformers.js) 运行
+Microsoft SpeechT5 与 HiFi-GAN，把文本合成、播放和 WAV 导出留在同一个浏览器标签内，
+不需要应用后端或推理 API Key。
 
-**🔥 AI驱动的浏览器端语音铸造工坊 | 零服务器 · 完全离线 · 极致隐私**
+[界面说明](#界面) · [快速开始](#快速开始) · [工作方式](#工作方式) · [开发](#开发)
 
-[在线演示](https://voice-forge-ai.vercel.app/) · [功能特性](#-功能特性) · [技术栈](#-技术栈) · [快速开始](#-快速开始)
+## 为什么做它
 
-</div>
+普通的 TTS 演示通常把输入、等待和结果拆成不同页面。VoiceForge 把它们放进同一条音轨：
+模型第一次准备时就可以写脚本和试听音色，生成后直接在波形上定位、暂停、变速或下载。
+文本不会作为请求发送到 VoiceForge 服务器，因为项目没有接收文本的服务器。
 
----
+> **运行边界**：计算在本机浏览器完成。首次使用仍需联网获取模型权重和选定音色的声纹，
+> 下载内容由浏览器缓存。
 
-## 📂 项目结构
+## 界面
 
-完整的项目结构说明请查看：[📁 PROJECT_STRUCTURE.md](./docs/PROJECT_STRUCTURE.md)
+- **音轨** — 显示脚本占位预览；有音频后替换为解码得到的真实振幅。支持暂停、续播、回开头、
+  拖动定位、0.75×–1.5× 倍速和 16 kHz WAV 下载。
+- **脚本** — 最多 1000 字符，实时字符计数，支持填充示例、清空和 `Ctrl/⌘ + Enter` 提交。
+  空稿或超限在离焦、提交后提示，并把焦点送回输入区。
+- **音色架** — 7 个 CMU Arctic 英语预设。原生单选决定生成音色，独立按钮试听固定短句，
+  试听不会改变所选音色。试听后可以一键返回本次合成结果。
+- **模型状态** — Worker 只上报真实下载进度。权重大小尚未确定时显示“准备中”，
+  下载失败时给出重新加载入口。
+- **本页记录** — 记住当前标签页完成过的脚本与音色，刷新后清空。
 
-```
-voiceforge-ai/
-├── docs/                      # 📚 项目文档
-├── src/
-│   ├── components/            # React 组件
-│   ├── hooks/                 # 自定义 Hooks
-│   ├── utils/                 # 工具函数
-│   ├── App.jsx                # 主应用
-│   └── worker.js              # Web Worker（AI推理）
-├── public/                    # 静态资源
-└── openspec/                  # 规范文档
-```
+默认脚本是 `I love KeKe`。英文预设按英语音素工作。
 
----
+## 快速开始
 
-## 📖 项目简介
-
-**VoiceForge AI（声铸）** 是一个革命性的浏览器端 AI 文本转语音应用，基于 **Transformer.js** 技术，将强大的 AI 语音合成能力直接带入您的浏览器。如同声音的铸造工坊，我们用前沿的深度学习技术，在浏览器中"铸造"出自然流畅的人声。
-
-### 🎯 核心理念
-
-> "将AI的力量铸造成声音，让技术在浏览器中自由流淌"
-
-VoiceForge AI 的核心特点是**完全在客户端运行 AI 推理**，无需后端服务器，实现了低延迟、高隐私、离线可用的语音合成体验。这不仅是一个TTS应用，更是浏览器端AI能力的完美展示。
-
-### 🎯 核心优势
-
-- 🌐 **零服务器依赖** - 所有计算在浏览器端完成，保护用户隐私
-- 🚀 **离线可用** - 模型缓存后支持完全离线使用
-- ⚡ **低延迟** - 无需网络请求，实时生成语音
-- 🎨 **现代化UI** - 蓝色渐变主题 + 玻璃态设计 + 流畅动画
-- 🛡️ **健壮性** - 完善的错误处理、兼容性检查、网络状态监控
-
----
-
-## ✨ 功能特性
-
-### 核心功能
-
-- ✅ 文本转语音（支持多种音色）
-- ✅ 实时字符计数（1000字符限制）
-- ✅ 自定义音频播放器（播放/暂停/进度条/下载）
-- ✅ 模型下载进度可视化
-- ✅ 一键下载生成的语音文件
-
-### 用户体验
-
-- ✅ 键盘快捷键（Ctrl+Enter 快速生成）
-- ✅ Toast 通知系统
-- ✅ 网络状态实时监控
-- ✅ 浏览器兼容性自动检测
-- ✅ 响应式设计（支持移动端）
-
-### 错误处理
-
-- ✅ React 错误边界（捕获组件错误）
-- ✅ Worker 错误处理（模型加载失败重试）
-- ✅ 输入验证（文本长度、格式检查）
-- ✅ 兼容性警告（缺失功能提示）
-
----
-
-## 🛠️ 技术栈
-
-### 前端框架
-
-- **React 19** - 最新版本的 React
-- **Vite 6** - 快速的前端构建工具
-- **Tailwind CSS 4** - 原子化 CSS 框架
-
-### AI/机器学习
-
-- **Transformer.js** - Hugging Face 的浏览器端 AI 库
-- **SpeechT5** - Microsoft 的语音合成模型
-- **Web Worker** - 隔离 AI 推理，避免阻塞主线程
-
-### 工程化
-
-- **ESLint** - 代码规范检查
-- **PropTypes** - 运行时类型检查
-- **EditorConfig** - 统一编辑器配置
-
-### UI/UX
-
-- **Lucide React** - 现代化图标库
-- **CSS Animations** - 自定义动画（渐变、淡入、滑动）
-- **Glassmorphism** - 玻璃态设计风格
-
----
-
-## 🏗️ 项目架构
-
-```markdown
-src/
-├── components/ # React 组件
-│ ├── AudioPlayer.jsx # 音频播放器组件
-│ ├── ErrorBoundary.jsx # 错误边界组件
-│ ├── Progress.jsx # 进度条组件
-│ └── ui/ # UI 基础组件
-│ ├── Toast.jsx # 通知组件
-│ ├── CompatibilityWarning.jsx # 兼容性警告
-│ └── NetworkStatus.jsx # 网络状态提示
-├── hooks/ # 自定义 Hooks
-│ ├── useCompatibilityCheck.js # 浏览器兼容性检查
-│ └── useNetworkStatus.js # 网络状态监控
-├── utils/ # 工具函数
-│ ├── validation.js # 输入验证工具
-│ ├── audio.js # 音频处理工具
-│ └── browser.js # 浏览器检测工具
-├── App.jsx # 主应用组件
-├── worker.js # Web Worker（AI 推理）
-├── utils.js # WAV 编码工具
-└── constants.js # 常量定义（音色配置）
-```
-
----
-
-## 🚀 快速开始
-
-### 环境要求
-
-- Node.js >= 18.0.0
-- pnpm / npm / yarn
-
-### 安装依赖
+需要 Node.js 20+ 与 pnpm。
 
 ```bash
-# 使用 pnpm（推荐）
 pnpm install
-
-# 或使用 npm
-npm install
-
-# 或使用 yarn
-yarn install
-```
-
-### 启动开发服务器
-
-```bash
 pnpm dev
-# 或
-npm run dev
 ```
 
-访问 `http://localhost:5173` 查看应用。
-
-### 构建生产版本
+打开终端显示的本地地址。生产构建与本地预览：
 
 ```bash
 pnpm build
-# 或
-npm run build
+pnpm preview
 ```
 
-构建产物将生成在 `dist/` 目录。
+构建会先执行 `tsc --noEmit`，再运行 Vite 生产打包。
 
----
+## 工作方式
 
-## 💡 核心技术实现
-
-### 1. **单例模式 - AI 模型管理**
-
-```javascript
-class MyTextToSpeechPipeline {
-  static tokenizer_instance = null;
-  static model_instance = null;
-  static vocoder_instance = null;
-
-  static async getInstance(progress_callback) {
-    // 确保模型只实例化一次
-    if (this.model_instance === null) {
-      this.model_instance = SpeechT5ForTextToSpeech.from_pretrained(...);
-    }
-    // ...
-  }
-}
+```mermaid
+flowchart LR
+  A[脚本编辑器] -->|Ctrl/⌘ + Enter| B[React 工作台]
+  B -->|postMessage| C[Web Worker]
+  C --> D[Tokenizer]
+  D --> E[SpeechT5 Encoder / Decoder]
+  E --> F[HiFi-GAN Vocoder]
+  F --> G[PCM 波形]
+  G --> H[WAV 编码]
+  H -->|Blob| B
+  B --> I[单音轨播放器]
+  I --> J[本地下载]
 ```
 
-**优势**：
+| 模块                             | 职责                                                |
+| -------------------------------- | --------------------------------------------------- |
+| `src/App.tsx`                    | 工作台布局、表单提交、本页记录、试听与输出切换      |
+| `src/hooks/useAudioGenerator.ts` | Worker 生命周期、真实进度、生成队列与 Blob URL 释放 |
+| `src/worker.ts`                  | 单例加载 SpeechT5、音色向量缓存、推理与 WAV 编码    |
+| `src/components/AudioPlayer.tsx` | 单一音轨、原生播放控件、真实峰值解码                |
+| `src/components/ModelStatus.tsx` | 加载、就绪、失败与重试状态                          |
+| `src/index.css`                  | 深墨、琥珀、珊瑚色令牌、响应式与减少动态效果规则    |
+| `public/samples/`                | 由本项目的 SpeechT5 Worker 生成的 7 个固定试听片段  |
 
-- 避免重复下载和实例化模型（节省内存和时间）
-- 支持懒加载（首次使用时才下载）
+### 本地计算，明确的数据边界
 
-### 2. **Web Worker 隔离计算**
+- **模型**：`Xenova/speecht5_tts` 与 `Xenova/speecht5_hifigan` 的量化 ONNX 权重。
+- **音色**：CMU Arctic 的 7 个说话人向量，首次试听或生成时从 Hugging Face 数据集读取。
+- **隐私**：脚本文本只存在于 React 状态、Worker 与本地 WAV Blob，不经过应用后端。
+- **离线**：模型下载并缓存后，已加载的模型和已缓存音色可继续使用；新音色仍需其声纹文件。
+- **清理**：重试或生成新结果时释放旧 Blob URL，卸载时清理 Worker。
 
-```javascript
-// 主线程
-worker.current = new Worker(new URL("./worker.js", import.meta.url), {
-  type: "module",
-});
+## 设计
 
-// Worker 线程（worker.js）
-self.onmessage = async (e) => {
-  const [tokenizer, model, vocoder] =
-    await MyTextToSpeechPipeline.getInstance();
-  // AI 推理...
-};
+完整的配色、字体角色、布局、状态、动效和反模式见 [DESIGN.md](./DESIGN.md)。
+界面采用高对比度音频控制台：深墨表面承载波形，琥珀用于选择与主操作，珊瑚用于波形尾端和错误，
+薄荷色用于本地就绪。焦点使用可见描边，加载与生成动画遵守 `prefers-reduced-motion`，
+界面提供强制颜色模式的基础适配。
+
+交互层使用原生按钮、输入框、单选、范围滑杆、进度条和 `<dialog>`，键盘操作与触摸目标均纳入布局。
+
+## 开发
+
+```bash
+pnpm typecheck    # TypeScript 严格类型检查命令（当前配置）
+pnpm lint         # ESLint + typescript-eslint
+pnpm format:check # Prettier 检查
+pnpm build        # 类型检查 + 生产构建
 ```
 
-**优势**：
-
-- AI 推理不阻塞 UI 渲染
-- 提升用户体验（界面保持流畅）
-
-### 3. **音色特征缓存**
-
-```javascript
-const speaker_embeddings_cache = new Map();
-
-// 首次下载后缓存
-if (!speaker_embeddings_cache.has(speaker_id)) {
-  const embeddings = await getSpeakerEmbeddings(speaker_id);
-  speaker_embeddings_cache.set(speaker_id, embeddings);
-}
-```
-
-**优势**：
-
-- 避免重复下载音色文件
-- 提升切换音色的速度
-
-### 4. **自定义 Hooks - 关注点分离**
-
-```javascript
-// 浏览器兼容性检查
-const { isCompatible, missingFeatures } = useCompatibilityCheck();
-
-// 网络状态监控
-const { isOnline, wasOffline } = useNetworkStatus();
-```
-
-**优势**：
-
-- 逻辑复用
-- 代码清晰易维护
-
-### 5. **Blob URL 内存管理**
-
-```javascript
-// 创建 URL
-const blobUrl = URL.createObjectURL(blob);
-
-// 使用完毕后释放
-useEffect(() => {
-  return () => {
-    if (blobUrl) URL.revokeObjectURL(blobUrl);
-  };
-}, [blobUrl]);
-```
-
-**优势**：
-
-- 防止内存泄漏
-- 优化浏览器性能
-
----
-
-## 📊 性能优化
-
-### 1. **代码分割**
-
-- Vite 自动分割 `vendor` 和 `transformers` chunk
-- 减小首次加载体积
-
-### 2. **路径别名**
-
-```javascript
-// vite.config.js
-alias: {
-  '@': path.resolve(__dirname, './src'),
-  '@utils': path.resolve(__dirname, './src/utils'),
-  '@hooks': path.resolve(__dirname, './src/hooks'),
-  // ...
-}
-```
-
-### 3. **PropTypes 类型检查**
-
-- 运行时捕获类型错误
-- 提升代码健壮性
-
----
-
-## 🎨 UI 设计亮点
-
-### 1. **蓝色渐变主题**
-
-- 主色调：`#3b82f6 (Blue) → #06b6d4 (Cyan)`
-- 统一的视觉风格
-
-### 2. **玻璃态设计（Glassmorphism）**
-
-```css
-.glass {
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-}
-```
-
-### 3. **丰富的动画**
-
-- 淡入动画（fadeIn）
-- 滑入动画（slideUp）
-- 缩放动画（scale-in）
-- 脉动动画（pulse-ring）
-- 渐变动画（gradient-x）
-
-### 4. **自定义音频播放器**
-
-- 可交互进度条
-- 播放/暂停控制
-- 时间显示（当前/总时长）
-- 一键下载功能
-
----
-
-## 🐛 错误处理
-
-### 1. **ErrorBoundary 组件**
-
-- 捕获 React 组件树中的 JavaScript 错误
-- 显示友好的错误界面
-- 提供故障排除建议
-
-### 2. **Worker 错误处理**
-
-- 模型加载失败重试
-- 网络请求超时处理
-- 输入验证（文本长度、格式）
-
-### 3. **兼容性检查**
-
-- 检测 Web Worker 支持
-- 检测 AudioContext 支持
-- 检测 IndexedDB 支持
-- 检测 Blob 支持
-
-### 4. **网络状态监控**
-
-- 实时监听在线/离线状态
-- 显示网络断开警告
-- 显示网络恢复提示
-
----
-
-## 📝 简历技术亮点总结
-
-### 前端工程化
-
-✅ **模块化架构设计** - 组件化、工具层、Hooks 层清晰分离  
-✅ **单例模式** - 优化 AI 模型内存占用  
-✅ **Web Worker 多线程** - 避免 AI 推理阻塞 UI  
-✅ **Blob URL 内存管理** - 防止内存泄漏
-
-### 用户体验优化
-
-✅ **错误边界** - 优雅处理运行时错误  
-✅ **兼容性检查** - 自动检测浏览器功能  
-✅ **网络监控** - 离线/在线状态提示  
-✅ **Toast 通知系统** - 友好的用户反馈
-
-### UI/UX 设计
-
-✅ **现代化设计系统** - Tailwind CSS + 自定义主题  
-✅ **玻璃态效果** - 半透明 + 模糊背景  
-✅ **流畅动画** - CSS 动画 + 过渡效果  
-✅ **响应式设计** - 移动端/桌面端适配
-
-### AI/机器学习
-
-✅ **浏览器端 AI 推理** - Transformer.js  
-✅ **模型懒加载** - 首次使用时下载  
-✅ **音色缓存策略** - Map 数据结构优化性能  
-✅ **离线可用** - 模型本地缓存
-
----
-
-## 📄 许可证
-
-MIT License
-
----
-
-## 🙏 致谢
-
-- [Hugging Face](https://huggingface.co/) - 提供 Transformer.js 和预训练模型
-- [Microsoft](https://github.com/microsoft/SpeechT5) - SpeechT5 模型
-- [Xenova](https://github.com/xenova) - Transformer.js 维护者
-
----
-
-## 📧 联系方式
-
-如有问题或建议，欢迎提交 Issue 或 Pull Request！
-
----
-
-<div align="center">
-
-**⭐ 如果这个项目对你有帮助，请给个 Star！⭐**
-
-Made with ❤️ by [WildBlue58]
-
-</div>
+技术栈：React 19、TypeScript、Vite 6、Tailwind CSS 4、@xenova/transformers 2.17、
+Lucide React。项目不依赖付费模板或远程推理服务。
+
+## 已知约束
+
+- SpeechT5 当前预设面向英语，不能当作中文多语种 TTS。
+- 首次模型下载量取决于上游量化权重，耗时由网络决定；浏览器缓存策略决定再次打开的速度。
+- 生成速度取决于设备 CPU，长文本会增加等待时间；每次提交上限为 1000 字符。
+- 测试与截图由维护者按发布版本手动验收，仓库不附带测试框架或自动化套件。
+
+## 参考与致谢
+
+- [Transformers.js](https://huggingface.co/docs/transformers.js) 与 Xenova 的 ONNX 模型导出。
+- [Microsoft SpeechT5](https://huggingface.co/microsoft/speecht5_tts) 与
+  [CMU Arctic](http://festvox.org/cmu_arctic/) 英语音色数据。
+- 信息组织参考了
+  [ElevenLabs 的选音与试听模式](https://elevenlabs.io/docs/eleven-creative/quickstart)
+  和 [Audacity 的音轨时间尺](https://manual.audacityteam.org/man/timeline.html)；
+  只借鉴交互组织，没有复制其品牌资产或界面。
+
+原始项目由 [WildBlue58](https://github.com/WildBlue58) 维护。
