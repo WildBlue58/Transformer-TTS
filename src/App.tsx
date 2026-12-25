@@ -170,7 +170,7 @@ function App() {
     if (
       (event.ctrlKey || event.metaKey) &&
       event.key === "Enter" &&
-      !event.isComposing &&
+      !event.nativeEvent.isComposing &&
       event.keyCode !== 229
     ) {
       event.preventDefault();
