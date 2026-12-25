@@ -27,6 +27,7 @@ class MyTextToSpeechPipeline {
   static tokenizer_instance = null;
   static model_instance = null;
   static vocoder_instance = null;
+  static model_ready = false;
 
   /**
    * 获取 Pipeline 实例（单例）
@@ -49,7 +50,7 @@ class MyTextToSpeechPipeline {
           {
             dtype: "fp32",
             progress_callback,
-          }
+          } as never
         );
       }
 
@@ -60,7 +61,7 @@ class MyTextToSpeechPipeline {
           {
             dtype: "fp32",
             progress_callback,
-          }
+          } as never
         );
       }
 
@@ -71,16 +72,19 @@ class MyTextToSpeechPipeline {
         this.vocoder_instance,
       ]);
 
-      // 通知主线程模型已就绪
-      self.postMessage({
-        status: "ready",
-      });
+      if (!this.model_ready) {
+        this.model_ready = true;
+        self.postMessage({
+          status: "ready",
+        });
+      }
 
       return result;
     } catch (error) {
       console.error("模型初始化失败:", error);
       self.postMessage({
         status: "error",
+        stage: "model",
         error: "模型加载失败: " + error.message,
       });
       throw error;
@@ -194,6 +198,7 @@ self.onmessage = async (e) => {
     // 发送错误消息到主线程
     self.postMessage({
       status: "error",
+      stage: "generate",
       error: error.message || "未知错误",
     });
   }
@@ -206,6 +211,7 @@ self.onerror = (error) => {
   console.error("Worker 全局错误:", error);
   self.postMessage({
     status: "error",
+    stage: "model",
     error: "Worker 发生严重错误",
   });
 };

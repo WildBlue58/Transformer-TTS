@@ -16,7 +16,11 @@ export function isWebWorkerSupported() {
  */
 export function isAudioContextSupported() {
   return (
-    typeof (window.AudioContext || window.webkitAudioContext) !== "undefined"
+    typeof (
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext })
+        .webkitAudioContext
+    ) !== "undefined"
   );
 }
 
@@ -89,7 +93,9 @@ export function getBrowserInfo() {
  * @returns {number|null} 设备内存（GB），如果不支持返回 null
  */
 export function getDeviceMemory() {
-  return navigator.deviceMemory || null;
+  return (
+    (navigator as unknown as { deviceMemory?: number }).deviceMemory || null
+  );
 }
 
 /**

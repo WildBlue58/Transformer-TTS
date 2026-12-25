@@ -169,7 +169,7 @@ function App() {
     useAudioGenerator(isCompatible);
 
   // UI 状态
-  const [text, setText] = useState("I love Xiangxiang!");
+  const [text, setText] = useState("I love KeKe");
   const [selectedSpeaker, setSelectedSpeaker] = useState(DEFAULT_SPEAKER);
   const [toast, setToast] = useState(null);
 

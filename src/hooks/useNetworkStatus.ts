@@ -9,9 +9,13 @@ export function useNetworkStatus() {
   const [wasOffline, setWasOffline] = useState(false);
 
   useEffect(() => {
+    let restoredTimer;
+
     // 在线状态处理
     const handleOnline = () => {
       setIsOnline(true);
+      window.clearTimeout(restoredTimer);
+      restoredTimer = window.setTimeout(() => setWasOffline(false), 4200);
       console.log("网络已连接");
     };
 
@@ -28,6 +32,7 @@ export function useNetworkStatus() {
 
     // 清理监听器
     return () => {
+      window.clearTimeout(restoredTimer);
       window.removeEventListener("online", handleOnline);
       window.removeEventListener("offline", handleOffline);
     };
