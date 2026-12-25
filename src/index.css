@@ -1853,7 +1853,7 @@ progress::-moz-progress-bar {
 
 .toast {
   position: fixed;
-  inset-block-start: 14px;
+  inset-block-start: 84px;
   inset-inline-end: 20px;
   z-index: 120;
   display: flex;
@@ -1917,7 +1917,7 @@ progress::-moz-progress-bar {
 
 .network-banner {
   position: fixed;
-  inset-block-start: 14px;
+  inset-block-start: 84px;
   inset-inline-start: 50%;
   z-index: 130;
   display: inline-flex;
@@ -2550,9 +2550,13 @@ progress::-moz-progress-bar {
   }
 
   .toast {
-    inset-block-start: 10px;
+    inset-block-start: 74px;
     inset-inline: 14px;
     max-inline-size: none;
+  }
+
+  .network-banner {
+    inset-block-start: 74px;
   }
 
   .help-grid {
