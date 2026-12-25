@@ -96,7 +96,7 @@ flowchart LR
 ## 开发
 
 ```bash
-pnpm typecheck    # TypeScript 严格类型检查命令（当前配置）
+pnpm typecheck    # TypeScript 类型检查（当前 tsconfig）
 pnpm lint         # ESLint + typescript-eslint
 pnpm format:check # Prettier 检查
 pnpm build        # 类型检查 + 生产构建
